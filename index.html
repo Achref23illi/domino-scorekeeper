@@ -25,13 +25,14 @@
       <div id="history"><div class="empty">No rounds yet.</div></div>
     </section>
   </main>
+  <audio id="winnerSound" src="Hadjar.m4a" preload="auto"></audio>
   <script>
     const key="domino-scorekeeper-html",base={a:"Team A",b:"Team B",rounds:[]};
     let game={...base,...JSON.parse(localStorage.getItem(key)||"{}")};
     const $=id=>document.getElementById(id),nameA=$("nameA"),nameB=$("nameB"),scoreA=$("scoreA"),scoreB=$("scoreB");
     function render(){nameA.value=game.a;nameB.value=game.b;const ta=game.rounds.reduce((s,r)=>s+r.a,0),tb=game.rounds.reduce((s,r)=>s+r.b,0);$("totalA").textContent=ta;$("totalB").textContent=tb;$("undo").hidden=!game.rounds.length;$("history").innerHTML=game.rounds.length?'<div class="row head"><span>Round</span><span>'+safe(game.a)+'</span><span>'+safe(game.b)+'</span></div>'+game.rounds.map((r,i)=>'<div class="row"><span>'+(i+1)+'</span><b>'+r.a+'</b><b>'+r.b+'</b></div>').reverse().join(""):'<div class="empty">No rounds yet.</div>';localStorage.setItem(key,JSON.stringify(game))}
     function safe(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
-    $("form").addEventListener("submit",e=>{e.preventDefault();const a=Number(scoreA.value||0),b=Number(scoreB.value||0);if(!a&&!b)return;game.rounds.push({a,b});scoreA.value=scoreB.value="";render()});
+    $("form").addEventListener("submit",e=>{e.preventDefault();const a=Number(scoreA.value||0),b=Number(scoreB.value||0);if(!a&&!b)return;const beforeA=game.rounds.reduce((s,r)=>s+r.a,0),beforeB=game.rounds.reduce((s,r)=>s+r.b,0);game.rounds.push({a,b});scoreA.value=scoreB.value="";render();const afterA=beforeA+a,afterB=beforeB+b;if((beforeA<100&&afterA>=100)||(beforeB<100&&afterB>=100)){const sound=$("winnerSound");sound.currentTime=0;sound.play().catch(()=>{})}});
     nameA.addEventListener("input",()=>{game.a=nameA.value;render()});nameB.addEventListener("input",()=>{game.b=nameB.value;render()});
     $("undo").onclick=()=>{game.rounds.pop();render()};$("reset").onclick=()=>{if(!game.rounds.length||confirm("Clear all rounds?")){game.rounds=[];render()}};
     render();
