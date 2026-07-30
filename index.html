@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Domino Scorekeeper</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f2ea;color:#171915;font-family:Arial,sans-serif}.app{width:min(720px,calc(100% - 24px));margin:30px auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}h1{font-size:22px;margin:0}.new{border:1px solid #d9d8cf;background:#fff;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer}.board{display:grid;grid-template-columns:1fr 58px 1fr;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px #173f3220}.team{padding:25px 14px;text-align:center}.team:first-child{background:#173f32;color:white}.team:last-child{background:white;color:#173f32}.team input{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:inherit;text-align:center;font-weight:700;font-size:17px;outline:0}.team input:focus{border-color:currentColor}.total{display:block;font-size:72px;line-height:1;margin:20px 0 5px}.label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;opacity:.6}.vs{display:grid;place-items:center;background:#c8f36a;color:#173f32;font-weight:900}.panel{background:#ffffffd9;border:1px solid #deddd4;border-radius:20px;padding:20px;margin-top:16px}.panel h2{font-size:19px;margin:0 0 16px}.entry{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}.entry input{min-width:0;height:52px;border:1px solid #deddd4;border-radius:12px;padding:10px;font-size:22px;font-weight:800}.add{border:0;border-radius:12px;padding:0 22px;background:#e96f3d;color:white;font-weight:800;cursor:pointer}.row{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:13px 5px;border-top:1px solid #e4e2da}.row.head{background:#f1f0e9;border:0;border-radius:10px 10px 0 0;font-size:10px;text-transform:uppercase;color:#77796f;font-weight:800}.empty{text-align:center;color:#77796f;padding:24px}.actions{display:flex;justify-content:space-between;align-items:center}.undo{border:0;background:transparent;color:#e96f3d;font-weight:800;cursor:pointer}small{color:#77796f}@media(max-width:540px){.app{margin:18px auto}.team{padding:22px 8px}.total{font-size:56px}.entry{grid-template-columns:1fr 1fr}.add{grid-column:1/-1;height:52px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top"><h1>◫ Domino Score</h1><button class="new" id="reset" title="New match">↻</button></header>
+    <section class="board">
+      <div class="team"><input id="nameA" value="Team A" maxlength="22"><strong class="total" id="totalA">0</strong><span class="label">points</span></div>
+      <div class="vs">VS</div>
+      <div class="team"><input id="nameB" value="Team B" maxlength="22"><strong class="total" id="totalB">0</strong><span class="label">points</span></div>
+    </section>
+    <section class="panel">
+      <div class="actions"><h2>Add round</h2><button class="undo" id="undo" hidden>Undo last</button></div>
+      <form class="entry" id="form"><input id="scoreA" type="number" min="0" placeholder="Team A"><input id="scoreB" type="number" min="0" placeholder="Team B"><button class="add">Add round</button></form>
+    </section>
+    <section class="panel">
+      <div class="actions"><h2>Round history</h2><small>Saved automatically</small></div>
+      <div id="history"><div class="empty">No rounds yet.</div></div>
+    </section>
+  </main>
+  <script>
+    const key="domino-scorekeeper-html",base={a:"Team A",b:"Team B",rounds:[]};
+    let game={...base,...JSON.parse(localStorage.getItem(key)||"{}")};
+    const $=id=>document.getElementById(id),nameA=$("nameA"),nameB=$("nameB"),scoreA=$("scoreA"),scoreB=$("scoreB");
+    function render(){nameA.value=game.a;nameB.value=game.b;const ta=game.rounds.reduce((s,r)=>s+r.a,0),tb=game.rounds.reduce((s,r)=>s+r.b,0);$("totalA").textContent=ta;$("totalB").textContent=tb;$("undo").hidden=!game.rounds.length;$("history").innerHTML=game.rounds.length?'<div class="row head"><span>Round</span><span>'+safe(game.a)+'</span><span>'+safe(game.b)+'</span></div>'+game.rounds.map((r,i)=>'<div class="row"><span>'+(i+1)+'</span><b>'+r.a+'</b><b>'+r.b+'</b></div>').reverse().join(""):'<div class="empty">No rounds yet.</div>';localStorage.setItem(key,JSON.stringify(game))}
+    function safe(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+    $("form").addEventListener("submit",e=>{e.preventDefault();const a=Number(scoreA.value||0),b=Number(scoreB.value||0);if(!a&&!b)return;game.rounds.push({a,b});scoreA.value=scoreB.value="";render()});
+    nameA.addEventListener("input",()=>{game.a=nameA.value;render()});nameB.addEventListener("input",()=>{game.b=nameB.value;render()});
+    $("undo").onclick=()=>{game.rounds.pop();render()};$("reset").onclick=()=>{if(!game.rounds.length||confirm("Clear all rounds?")){game.rounds=[];render()}};
+    render();
+  </script>
+</body>
+</html>
